@@ -1,0 +1,257 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WangEditor v5 Document Root",
+  "type": "array",
+  "items": {
+    "$ref": "#/definitions/BlockNode"
+  },
+  "definitions": {
+    "TextNode": {
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "bold": { "type": "boolean" },
+        "italic": { "type": "boolean" },
+        "underline": { "type": "boolean" },
+        "through": { "type": "boolean" },
+        "code": { "type": "boolean" },
+        "sub": { "type": "boolean" },
+        "sup": { "type": "boolean" },
+        "color": { "type": "string" },
+        "bgColor": { "type": "string" },
+        "fontSize": { "type": "string" },
+        "fontFamily": { "type": "string" }
+      },
+      "required": ["text"]
+    },
+    "InlineNode": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["link"] },
+        "url": { "type": "string" },
+        "target": { "type": "string" },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/TextNode" }
+        }
+      },
+      "required": ["type", "url", "children"]
+    },
+    "TextOrInlineNode": {
+      "anyOf": [
+        { "$ref": "#/definitions/TextNode" },
+        { "$ref": "#/definitions/InlineNode" }
+      ]
+    },
+    "BlockNode": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" }
+      },
+      "required": ["type"],
+      "discriminator": { "propertyName": "type" },
+      "anyOf": [
+        { "$ref": "#/definitions/Paragraph" },
+        { "$ref": "#/definitions/Header" },
+        { "$ref": "#/definitions/Blockquote" },
+        { "$ref": "#/definitions/ListItem" },
+        { "$ref": "#/definitions/Todo" },
+        { "$ref": "#/definitions/CodeBlock" },
+        { "$ref": "#/definitions/Table" },
+        { "$ref": "#/definitions/Image" },
+        { "$ref": "#/definitions/Video" },
+        { "$ref": "#/definitions/Divider" }
+      ]
+    },
+    "Paragraph": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["paragraph"] },
+        "lineHeight": { "type": "string" },
+        "textAlign": { "type": "string" },
+        "indent": { "type": "string" },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/TextOrInlineNode" }
+        }
+      },
+      "required": ["type", "children"]
+    },
+    "Header": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["header1", "header2", "header3", "header4", "header5"] },
+        "lineHeight": { "type": "string" },
+        "textAlign": { "type": "string" },
+        "indent": { "type": "string" },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/TextOrInlineNode" }
+        }
+      },
+      "required": ["type", "children"]
+    },
+    "Blockquote": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["blockquote"] },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/TextNode" }
+        }
+      },
+      "required": ["type", "children"]
+    },
+    "ListItem": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["list-item"] },
+        "ordered": { "type": "boolean" },
+        "level": { "type": "integer", "minimum": 0 },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/TextNode" }
+        }
+      },
+      "required": ["type", "ordered", "level", "children"]
+    },
+    "Todo": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["todo"] },
+        "checked": { "type": "boolean" },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/TextNode" }
+        }
+      },
+      "required": ["type", "checked", "children"]
+    },
+    "CodeNode": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["code"] },
+        "language": { "type": "string" },
+        "children": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": { "text": { "type": "string" } },
+            "required": ["text"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["type", "language", "children"]
+    },
+    "CodeBlock": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["pre"] },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/CodeNode" }
+        }
+      },
+      "required": ["type", "children"]
+    },
+    "TableCell": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["table-cell"] },
+        "isHeader": { "type": "boolean" },
+        "colSpan": { "type": "integer" },
+        "rowSpan": { "type": "integer" },
+        "width": { "type": "string" },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/TextNode" }
+        }
+      },
+      "required": ["type", "children"]
+    },
+    "TableRow": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["table-row"] },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/TableCell" }
+        }
+      },
+      "required": ["type", "children"]
+    },
+    "Table": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["table"] },
+        "width": { "type": "string" },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/TableRow" }
+        }
+      },
+      "required": ["type", "children"]
+    },
+    "EmptyTextNode": {
+      "type": "object",
+      "properties": {
+        "text": { "const": "" }
+      },
+      "required": ["text"]
+    },
+    "Image": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["image"] },
+        "src": { "type": "string" },
+        "alt": { "type": "string" },
+        "href": { "type": "string" },
+        "style": {
+          "type": "object",
+          "properties": {
+            "width": { "type": "string" },
+            "height": { "type": "string" }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/EmptyTextNode" },
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
+      "required": ["type", "src", "children"]
+    },
+    "Video": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["video"] },
+        "src": { "type": "string" },
+        "poster": { "type": "string" },
+        "width": { "type": "string" },
+        "height": { "type": "string" },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/EmptyTextNode" },
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
+      "required": ["type", "src", "children"]
+    },
+    "Divider": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["divider"] },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/EmptyTextNode" },
+          "minItems": 1,
+          "maxItems": 1
+        }
+      },
+      "required": ["type", "children"]
+    }
+  }
+}
